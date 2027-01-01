@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quizora | Interactive Quiz</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #eee9ff, #fce8f3, #e5f0ff);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    color: #302b45;
+}
+
+.container {
+    width: 100%;
+    max-width: 650px;
+    background: rgba(255,255,255,0.88);
+    border: 1px solid white;
+    border-radius: 25px;
+    padding: 35px;
+    box-shadow: 0 15px 50px rgba(91,70,140,0.13);
+    animation: appear 0.7s ease;
+}
+
+@keyframes appear {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: 800;
+    color: #7961bd;
+    letter-spacing: 1px;
+}
+
+.tag {
+    background: #f0ebff;
+    color: #7961bd;
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.intro {
+    text-align: center;
+    padding: 20px 5px;
+}
+
+.icon {
+    font-size: 65px;
+    margin-bottom: 15px;
+}
+
+h1 {
+    font-size: 34px;
+    margin-bottom: 12px;
+    color: #38304f;
+}
+
+.subtitle {
+    color: #817b91;
+    line-height: 1.6;
+    margin-bottom: 25px;
+}
+
+.info {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.info span {
+    background: #f6f2ff;
+    padding: 10px 15px;
+    border-radius: 12px;
+    font-size: 13px;
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+    transition: 0.25s;
+}
+
+.primary-btn {
+    background: linear-gradient(120deg, #8971cf, #ae8bd8);
+    color: white;
+    border: none;
+    padding: 14px 35px;
+    border-radius: 13px;
+    font-size: 16px;
+    font-weight: bold;
+    box-shadow: 0 7px 18px rgba(137,113,207,0.25);
+}
+
+.primary-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 22px rgba(137,113,207,0.35);
+}
+
+.hidden {
+    display: none !important;
+}
+
+.quiz-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.question-count {
+    font-weight: bold;
+    color: #7961bd;
+}
+
+.timer {
+    background: #fff0f3;
+    color: #d66a85;
+    padding: 9px 15px;
+    border-radius: 12px;
+    font-weight: bold;
+}
+
+.progress-bg {
+    width: 100%;
+    height: 8px;
+    background: #eeeaf5;
+    border-radius: 20px;
+    margin-bottom: 30px;
+    overflow: hidden;
+}
+
+.progress {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #9075d2, #d69bd6);
+    border-radius: 20px;
+    transition: width 0.4s;
+}
+
+.question {
+    font-size: 22px;
+    line-height: 1.4;
+    margin-bottom: 22px;
+}
+
+.answers {
+    display: grid;
+    gap: 13px;
+}
+
+.answer {
+    text-align: left;
+    background: #faf9fd;
+    border: 2px solid #eeeaf5;
+    border-radius: 13px;
+    padding: 16px;
+    font-size: 15px;
+    color: #504b60;
+}
+
+.answer:hover:not(:disabled) {
+    border-color: #a28bd9;
+    background: #f5f0ff;
+    transform: translateX(4px);
+}
+
+.answer.correct {
+    background: #e8f8ef;
+    border-color: #69bd8b;
+    color: #28784b;
+}
+
+.answer.wrong {
+    background: #fff0f0;
+    border-color: #e68b91;
+    color: #a43d48;
+}
+
+.answer:disabled {
+    cursor: default;
+}
+
+.feedback {
+    margin-top: 18px;
+    font-weight: 600;
+    min-height: 25px;
+}
+
+.next-area {
+    text-align: right;
+    margin-top: 20px;
+}
+
+.result {
+    text-align: center;
+    padding: 15px 0;
+}
+
+.result-icon {
+    font-size: 75px;
+    margin-bottom: 15px;
+}
+
+.score {
+    font-size: 48px;
+    color: #8068c3;
+    font-weight: 800;
+    margin: 15px;
+}
+
+.result-message {
+    color: #817b91;
+    line-height: 1.6;
+    margin: 15px 0 25px;
+}
+
+.footer {
+    text-align: center;
+    margin-top: 25px;
+    color: #a39caf;
+    font-size: 12px;
+}
+
+@media(max-width: 500px) {
+    .container {
+        padding: 23px;
+    }
+
+    h1 { font-size: 27px; }
+    .question { font-size: 19px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <div class="logo">✦ QUIZORA</div>
+        <div class="tag">LEARN • PLAY • GROW</div>
+    </header>
+
+    <!-- INTRO SCREEN -->
+
+    <section id="startScreen" class="intro">
+        <div class="icon">🧠</div>
+
+        <h1>Challenge Your Mind.</h1>
+
+        <p class="subtitle">
+            Welcome to Quizora! Test your knowledge,
+            explore new facts and see how much you know.
+            Are you ready for the challenge?
+        </p>
+
+        <div class="info">
+            <span>📚 10 Questions</span>
+            <span>⏱ 15 Seconds Each</span>
+            <span>⭐ 10 Points Each</span>
+        </div>
+
+        <button class="primary-btn" onclick="startQuiz()">
+            Start Quiz →
+        </button>
+    </section>
+
+    <!-- QUIZ SCREEN -->
+
+    <section id="quizScreen" class="hidden">
+
+        <div class="quiz-top">
+            <div class="question-count" id="questionCount">
+                QUESTION 01 / 10
+            </div>
+
+            <div class="timer" id="timer">
+                ⏱ 15s
+            </div>
+        </div>
+
+        <div class="progress-bg">
+            <div class="progress" id="progress"></div>
+        </div>
+
+        <h2 class="question" id="question">
+            Question goes here
+        </h2>
+
+        <div class="answers" id="answers"></div>
+
+        <div class="feedback" id="feedback"></div>
+
+        <div class="next-area">
+            <button class="primary-btn hidden"
+                    id="nextBtn"
+                    onclick="nextQuestion()">
+                Next Question →
+            </button>
+        </div>
+
+    </section>
+
+    <!-- RESULT SCREEN -->
+
+    <section id="resultScreen" class="result hidden">
+
+        <div class="result-icon" id="resultIcon">🏆</div>
+
+        <h1>Quiz Completed!</h1>
+
+        <p class="subtitle">
+            You've reached the finish line.
+        </p>
+
+        <div class="score" id="finalScore">0/100</div>
+
+        <h2 id="performance">Great Job!</h2>
+
+        <p class="result-message" id="resultMessage"></p>
+
+        <div class="info">
+            <span id="correctCount">Correct: 0</span>
+            <span id="wrongCount">Incorrect: 0</span>
+        </div>
+
+        <button class="primary-btn" onclick="restartQuiz()">
+            ↻ Play Again
+        </button>
+
+    </section>
+
+    <div class="footer">
+        MADE WITH ♡ | QUIZORA 2026
+    </div>
+
+</div>
+
+<script>
+
+const questions = [
+    {
+        question: "Which planet is known as the Red Planet?",
+        options: ["Venus", "Mars", "Jupiter", "Mercury"],
+        answer: 1
+    },
+    {
+        question: "What does HTML stand for?",
+        options: [
+            "Hyper Text Markup Language",
+            "High Text Machine Language",
+            "Hyper Transfer Main Language",
+            "Home Tool Markup Language"
+        ],
+        answer: 0
+    },
+    {
+        question: "Who invented the telephone?",
+        options: [
+            "Thomas Edison",
+            "Albert Einstein",
+            "Alexander Graham Bell",
+            "Isaac Newton"
+        ],
+        answer: 2
+    },
+    {
+        question: "What is the largest ocean in the world?",
+        options: [
+            "Atlantic Ocean",
+            "Indian Ocean",
+            "Arctic Ocean",
+            "Pacific Ocean"
+        ],
+        answer: 3
+    },
+    {
+        question: "Which language is used to style web pages?",
+        options: ["Python", "CSS", "Java", "C++"],
+        answer: 1
+    },
+    {
+        question: "What is the capital of Japan?",
+        options: ["Seoul", "Beijing", "Tokyo", "Bangkok"],
+        answer: 2
+    },
+    {
+        question: "Which gas do plants absorb?",
+        options: [
+            "Oxygen",
+            "Nitrogen",
+            "Carbon dioxide",
+            "Hydrogen"
+        ],
+        answer: 2
+    },
+    {
+        question: "How many bits are there in one byte?",
+        options: ["4", "8", "16", "32"],
+        answer: 1
+    },
+    {
+        question: "Which is the largest mammal?",
+        options: [
+            "Elephant",
+            "Giraffe",
+            "Blue Whale",
+            "Shark"
+        ],
+        answer: 2
+    },
+    {
+        question: "Which company developed Java?",
+        options: ["Microsoft", "Sun Microsystems", "Google", "Apple"],
+        answer: 1
+    }
+];
+
+let currentQuestion = 0;
+let score = 0;
+let correct = 0;
+let wrong = 0;
+let timeLeft = 15;
+let timerInterval;
+let answered = false;
+
+const startScreen = document.getElementById("startScreen");
+const quizScreen = document.getElementById("quizScreen");
+const resultScreen = document.getElementById("resultScreen");
+
+function startQuiz() {
+    currentQuestion = 0;
+    score = 0;
+    correct = 0;
+    wrong = 0;
+
+    startScreen.classList.add("hidden");
+    resultScreen.classList.add("hidden");
+    quizScreen.classList.remove("hidden");
+
+    showQuestion();
+}
+
+function showQuestion() {
+
+    answered = false;
+    timeLeft = 15;
+
+    const q = questions[currentQuestion];
+
+    document.getElementById("questionCount").innerText =
+        `QUESTION ${String(currentQuestion + 1).padStart(2, '0')} / 10`;
+
+    document.getElementById("progress").style.width =
+        `${(currentQuestion / questions.length) * 100}%`;
+
+    document.getElementById("question").innerText = q.question;
+
+    document.getElementById("feedback").innerText = "";
+
+    document.getElementById("nextBtn").classList.add("hidden");
+
+    const answerBox = document.getElementById("answers");
+    answerBox.innerHTML = "";
+
+    q.options.forEach((option, index) => {
+
+        const button = document.createElement("button");
+
+        button.className = "answer";
+        button.innerText =
+            String.fromCharCode(65 + index) + ". " + option;
+
+        button.onclick = () => selectAnswer(index, button);
+
+        answerBox.appendChild(button);
+    });
+
+    updateTimer();
+    clearInterval(timerInterval);
+
+    timerInterval = setInterval(() => {
+        timeLeft--;
+        updateTimer();
+
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            timeUp();
+        }
+
+    }, 1000);
+}
+
+function updateTimer() {
+    document.getElementById("timer").innerText =
+        `⏱ ${timeLeft}s`;
+}
+
+function selectAnswer(index, selectedButton) {
+
+    if (answered) return;
+
+    answered = true;
+    clearInterval(timerInterval);
+
+    const q = questions[currentQuestion];
+    const buttons = document.querySelectorAll(".answer");
+
+    buttons.forEach(button => button.disabled = true);
+
+    if (index === q.answer) {
+
+        score += 10;
+        correct++;
+
+        selectedButton.classList.add("correct");
+
+        document.getElementById("feedback").innerText =
+            "✓ Excellent! That's the correct answer.";
+
+        document.getElementById("feedback").style.color =
+            "#32875a";
+
+    } else {
+
+        wrong++;
+
+        selectedButton.classList.add("wrong");
+        buttons[q.answer].classList.add("correct");
+
+        document.getElementById("feedback").innerText =
+            "✗ Not quite! The correct answer is highlighted.";
+
+        document.getElementById("feedback").style.color =
+            "#c15d70";
+    }
+
+    document.getElementById("nextBtn").classList.remove("hidden");
+}
+
+function timeUp() {
+
+    if (answered) return;
+
+    answered = true;
+    wrong++;
+
+    const buttons = document.querySelectorAll(".answer");
+
+    buttons.forEach(button => button.disabled = true);
+
+    buttons[questions[currentQuestion].answer]
+        .classList.add("correct");
+
+    document.getElementById("feedback").innerText =
+        "⏰ Time's up! Here's the correct answer.";
+
+    document.getElementById("feedback").style.color =
+        "#c15d70";
+
+    document.getElementById("nextBtn").classList.remove("hidden");
+}
+
+function nextQuestion() {
+
+    clearInterval(timerInterval);
+
+    currentQuestion++;
+
+    if (currentQuestion < questions.length) {
+        showQuestion();
+    } else {
+        showResult();
+    }
+}
+
+function showResult() {
+
+    clearInterval(timerInterval);
+
+    quizScreen.classList.add("hidden");
+    resultScreen.classList.remove("hidden");
+
+    document.getElementById("progress").style.width = "100%";
+
+    document.getElementById("finalScore").innerText =
+        `${score}/100`;
+
+    document.getElementById("correctCount").innerText =
+        `✓ Correct: ${correct}`;
+
+    document.getElementById("wrongCount").innerText =
+        `✗ Incorrect: ${wrong}`;
+
+    let message = "";
+    let title = "";
+    let icon = "";
+
+    if (score >= 90) {
+        title = "Outstanding!";
+        message = "Amazing performance! You have an excellent knowledge base.";
+        icon = "🏆";
+    } else if (score >= 70) {
+        title = "Great Work!";
+        message = "Well done! You are doing really well. Keep learning!";
+        icon = "🌟";
+    } else if (score >= 50) {
+        title = "Good Effort!";
+        message = "You're getting there! A little more practice will help.";
+        icon = "👏";
+    } else {
+        title = "Keep Learning!";
+        message = "Every attempt makes you better. Try again and improve!";
+        icon = "🌱";
+    }
+
+    document.getElementById("performance").innerText = title;
+    document.getElementById("resultMessage").innerText = message;
+    document.getElementById("resultIcon").innerText = icon;
+}
+
+function restartQuiz() {
+
+    resultScreen.classList.add("hidden");
+    startScreen.classList.remove("hidden");
+
+}
+
+</script>
+
+</body>
+</html>
